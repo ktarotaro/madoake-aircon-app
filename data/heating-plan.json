@@ -1,17 +1,17 @@
 {
-  "id": "2026-12-05-1796385640964",
-  "targetDate": "2026-12-05",
-  "createdAt": "2026-12-04T12:00:40.964Z",
-  "notifyUntil": "2026-12-04T13:00:00.000Z",
+  "id": "2026-12-06-1796472040977",
+  "targetDate": "2026-12-06",
+  "createdAt": "2026-12-05T12:00:40.977Z",
+  "notifyUntil": "2026-12-05T13:00:00.000Z",
   "test": false,
   "winter": true,
   "notify": true,
-  "dateLabel": "12/5（土）",
+  "dateLabel": "12/6（日）",
   "summary": "最高3℃・最低-2℃",
   "forecast": {
     "min": -2,
     "max": 3,
-    "reportDatetime": "2026-12-04T17:00:00+09:00"
+    "reportDatetime": "2026-12-05T17:00:00+09:00"
   },
   "plan": {
     "storage": "弱め",
