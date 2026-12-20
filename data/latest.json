@@ -1,23 +1,23 @@
 {
-  "updatedAt": "2026-12-20T04:48:37.341Z",
+  "updatedAt": "2026-12-20T10:27:50.049Z",
   "indoor": {
-    "temperature": 22,
+    "temperature": 21,
     "humidity": 32,
-    "co2": 583
+    "co2": 648
   },
   "outdoor": {
-    "temperature": -4.1,
-    "humidity": 51,
-    "observedAt": "2026-12-20T13:40:00+09:00"
+    "temperature": -6.6,
+    "humidity": 77,
+    "observedAt": "2026-12-20T19:20:00+09:00"
   },
   "judgment": "どちらでもいい",
   "reason": "室内はすでに快適な状態です。",
   "humidityNote": "室内が乾燥気味です。加湿器の使用を検討してください。",
   "co2Note": null,
-  "indoorDI": 66.5,
-  "outdoorDI": 33.6,
-  "indoorAH": 6.2,
-  "outdoorAH": 1.9,
+  "indoorDI": 65.4,
+  "outdoorDI": 24.9,
+  "indoorAH": 5.9,
+  "outdoorAH": 2.3,
   "co2Level": {
     "level": "良好",
     "color": "green",
