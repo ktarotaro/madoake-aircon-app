@@ -6,7 +6,7 @@ export const config = {
   latestJsonPath: "data/latest.json",
   acLastCommandPath: "data/ac-last-command.json",
   pushSubscriptionsPath: "data/push-subscriptions.json",
-  switchbotAcDeviceId: "02-202607221902-63118021",
+  switchbotAcDeviceId: "02-202612272226-79549045",
   heatingPlanPath: "data/heating-plan.json",
   vapidSubject: "mailto:koutaro.miyamoto@gmail.com",
 
