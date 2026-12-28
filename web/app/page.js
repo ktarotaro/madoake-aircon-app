@@ -1,12 +1,13 @@
 import AcControls from "./AcControls";
 import LogoutButton from "./LogoutButton";
 import NotificationSubscribeButton from "./NotificationSubscribeButton";
+import { staleMessage } from "../lib/stale";
 import { levelBadge, levelText } from "../lib/levelClass";
 
 export const dynamic = "force-dynamic";
 
 const RAW_URL =
-  "https://raw.githubusercontent.com/ktarotaro/madoake-aircon-app/main/data/latest.json";
+  "https://raw.githubusercontent.com/ktarotaro/madoake-aircon-app/data/data/latest.json";
 
 const HEATING_PLAN_URL =
   "https://raw.githubusercontent.com/ktarotaro/madoake-aircon-app/main/data/heating-plan.json";
@@ -69,6 +70,7 @@ export default async function Home() {
     co2Level,
     comfortLevel,
   } = latest;
+  const stale = staleMessage(updatedAt);
 
   return (
     <main className="container app-main py-3">
@@ -76,6 +78,7 @@ export default async function Home() {
 
       <section className="card mb-3">
         <div className="card-body">
+          {stale && <p className="text-danger fw-bold mb-2">⚠ {stale}</p>}
           <p className="fs-2 fw-bold text-primary lh-sm mb-2">{judgmentLabel ?? judgment}</p>
           <p className="mb-2">{reason}</p>
           {(recommendedTemperature != null || recommendedFanSpeed != null) && (

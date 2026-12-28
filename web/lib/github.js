@@ -38,7 +38,9 @@ export async function putJsonFile({ token, owner, repo, path, branch, data, mess
   });
 
   if (!res.ok) {
-    throw new Error(`GitHub Contents API エラー（更新）: ${res.status} ${await res.text()}`);
+    const error = new Error(`GitHub Contents API エラー（更新）: ${res.status} ${await res.text()}`);
+    error.status = res.status;
+    throw error;
   }
 
   return res.json();

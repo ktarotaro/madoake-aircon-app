@@ -1,6 +1,16 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "data": false
+    }
+  },
   "schedules": {
+    "poll-every-15min": {
+      "schedule": "*/15 * * * *",
+      "timezone": "Asia/Tokyo",
+      "path": "/api/poll"
+    },
     "heating-plan-2100": {
       "schedule": "0 21 * * *",
       "timezone": "Asia/Tokyo",
