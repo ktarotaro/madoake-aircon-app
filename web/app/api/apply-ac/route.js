@@ -14,7 +14,7 @@ export async function POST(request) {
   const githubToken = process.env.GITHUB_WRITE_TOKEN;
 
   if (!switchbotToken || !switchbotSecret || !githubToken) {
-    return NextResponse.json({ error: "サーバー側の環境変数が未設定です" }, { status: 500 });
+    return NextResponse.json({ error: "アプリの設定が足りないため、操作できません。" }, { status: 500 });
   }
 
   const { action } = await request.json();
@@ -43,7 +43,7 @@ export async function POST(request) {
     const { data: latest } = await getJsonFile({ ...repoArgs, path: config.latestJsonPath });
 
     if (!latest) {
-      return NextResponse.json({ error: "最新の判定データが取得できませんでした" }, { status: 500 });
+      return NextResponse.json({ error: "最新のデータを読めませんでした。少し待ってから、もう一度試してください。" }, { status: 500 });
     }
 
     const matched = judgmentToMode[latest.judgment];
@@ -53,8 +53,8 @@ export async function POST(request) {
         {
           error:
             latest.judgment === "エアコン（暖房）またはストーブ"
-              ? "安全設定により、暖房のエアコン自動操作はできません。ストーブ等で手動対応してください。"
-              : `現在の判定は「${latest.judgment}」のため、エアコン操作の対象外です。`,
+              ? "安全のため、このアプリから暖房は入れられません。リモコンやストーブを使ってください。"
+              : `今の判定は「${latest.judgmentLabel ?? latest.judgment}」なので、エアコンはつけられません。`,
         },
         { status: 400 }
       );

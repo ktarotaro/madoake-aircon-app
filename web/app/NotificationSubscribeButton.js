@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { accessibleColors } from "../lib/accessibleColors";
 
 const VAPID_PUBLIC_KEY = "BC3yh0p2RQrrb6CL7TKJ2DuJ9WFobZnt-hfL8GVnjuQRDGOX_SJwjOduyGJHqJzKHr8JJol-uU4t-ELjplBVRxs";
 
@@ -85,15 +84,15 @@ export default function NotificationSubscribeButton() {
   if (!supported) return null;
 
   return (
-    <div style={{ marginTop: 8 }}>
+    <div>
       <button
         onClick={subscribed ? handleUnsubscribe : handleSubscribe}
         disabled={loading}
-        style={{ fontSize: 12, padding: "4px 10px", background: "#eee", border: "1px solid #ccc", borderRadius: 6 }}
+        className="btn btn-outline-primary"
       >
         {subscribed ? "通知をOFFにする" : "通知をONにする"}
       </button>
-      {error && <p style={{ fontSize: 11, color: accessibleColors.error }}>{error}</p>}
+      {error && <p className="small text-danger mt-2 mb-0">{error}</p>}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import AcControls from "./AcControls";
 import LogoutButton from "./LogoutButton";
 import NotificationSubscribeButton from "./NotificationSubscribeButton";
-import { accessibleColors } from "../lib/accessibleColors";
+import { levelBadge, levelText } from "../lib/levelClass";
 
 export const dynamic = "force-dynamic";
 
@@ -33,17 +33,10 @@ const modeLabelByJudgment = {
   "エアコン（除湿）": "除湿",
 };
 
-const feedbackColor = {
-  ok: accessibleColors.success,
-  warning: accessibleColors.warning,
-  checking: accessibleColors.secondary,
-};
-
-// CO2区分・快適さ区分に共通の色マップ（green/yellow/redをアプリの配色に変換）
-const levelColors = {
-  green: accessibleColors.success,
-  yellow: accessibleColors.warning,
-  red: accessibleColors.error,
+const feedbackClass = {
+  ok: "text-success",
+  warning: "text-warning",
+  checking: "text-body-secondary",
 };
 
 export default async function Home() {
@@ -51,7 +44,7 @@ export default async function Home() {
 
   if (!latest) {
     return (
-      <main style={{ maxWidth: 480, margin: "40px auto", padding: 16 }}>
+      <main className="container app-main py-4">
         <p>データを取得できませんでした。しばらくして再読み込みしてください。</p>
       </main>
     );
@@ -59,6 +52,7 @@ export default async function Home() {
 
   const {
     judgment,
+    judgmentLabel,
     reason,
     recommendedTemperature,
     recommendedFanSpeed,
@@ -78,152 +72,119 @@ export default async function Home() {
   } = latest;
 
   return (
-    <main style={{ maxWidth: 480, margin: "40px auto", padding: 16 }}>
-      <h1 style={{ fontSize: 18, color: accessibleColors.secondary, marginBottom: 4 }}>窓開け／エアコン判断アプリ</h1>
+    <main className="container app-main py-3">
+      <h1 className="fs-6 fw-bold text-primary mb-3">窓開け／エアコン判断アプリ</h1>
 
-      <div style={{ fontSize: 36, fontWeight: "bold", margin: "16px 0" }}>{judgment}</div>
-      <p style={{ color: accessibleColors.secondary }}>{reason}</p>
-      {recommendedTemperature != null && (
-        <p>推奨設定温度: <strong>{recommendedTemperature}℃</strong></p>
-      )}
-      {recommendedFanSpeed != null && (
-        <p>推奨風量: <strong>{recommendedFanSpeed}</strong></p>
-      )}
-      {humidityNote && <p style={{ color: accessibleColors.warning }}>⚠ {humidityNote}</p>}
-      {co2Note && <p style={{ color: accessibleColors.warning }}>💨 {co2Note}</p>}
+      <section className="card mb-3">
+        <div className="card-body">
+          <p className="fs-2 fw-bold text-primary lh-sm mb-2">{judgmentLabel ?? judgment}</p>
+          <p className="mb-2">{reason}</p>
+          {(recommendedTemperature != null || recommendedFanSpeed != null) && (
+            <dl className="row g-2 mb-0">
+              {recommendedTemperature != null && (
+                <div className="col-6">
+                  <dt className="small fw-normal text-body-secondary">おすすめの設定温度</dt>
+                  <dd className="fs-4 fw-bold mb-0">{recommendedTemperature}℃</dd>
+                </div>
+              )}
+              {recommendedFanSpeed != null && (
+                <div className="col-6">
+                  <dt className="small fw-normal text-body-secondary">おすすめの風の強さ</dt>
+                  <dd className="fs-4 fw-bold mb-0">{recommendedFanSpeed}</dd>
+                </div>
+              )}
+            </dl>
+          )}
+          {humidityNote && <p className="text-warning mt-2 mb-0">⚠ {humidityNote}</p>}
+          {co2Note && <p className="text-warning mt-2 mb-0">💨 {co2Note}</p>}
 
-      <AcControls
-        judgment={judgment}
-        recommendedTemperature={recommendedTemperature}
-        recommendedFanSpeed={recommendedFanSpeed}
-        modeLabel={modeLabelByJudgment[judgment]}
-      />
+          <AcControls
+            judgment={judgment}
+            recommendedTemperature={recommendedTemperature}
+            recommendedFanSpeed={recommendedFanSpeed}
+            modeLabel={modeLabelByJudgment[judgment]}
+          />
 
-      {acFeedback && (
-        <p style={{ marginTop: 16, color: feedbackColor[acFeedback.status] ?? accessibleColors.primary }}>
-          {acFeedback.message}
-        </p>
-      )}
-
-      {overcoolingWarning && (
-        <p style={{ marginTop: 8, color: accessibleColors.info }}>❄️ {overcoolingWarning}</p>
-      )}
+          {acFeedback && (
+            <p className={`mt-3 mb-0 ${feedbackClass[acFeedback.status] ?? "text-body"}`}>{acFeedback.message}</p>
+          )}
+          {overcoolingWarning && <p className="text-primary mt-2 mb-0">❄️ {overcoolingWarning}</p>}
+        </div>
+      </section>
 
       {heatingPlan?.winter && (
-        <section
-          style={{
-            marginTop: 16,
-            padding: 12,
-            border: `1px solid ${accessibleColors.info}`,
-            borderRadius: 8,
-          }}
-        >
-          <h2 style={{ fontSize: 14, color: accessibleColors.info, margin: 0 }}>
-            🔥 {heatingPlan.dateLabel}の暖房の段取り
-          </h2>
-          <p style={{ fontWeight: "bold", margin: "6px 0 4px" }}>{heatingPlan.summary}</p>
-          <p style={{ fontSize: 14, margin: 0 }}>{heatingPlan.body}</p>
+        <section className="card mb-3">
+          <div className="card-body">
+            <h2 className="fs-6 fw-bold text-primary mb-2">🔥 {heatingPlan.dateLabel}の暖房の使い方</h2>
+            <p className="fw-bold mb-1">{heatingPlan.summary}</p>
+            <p className="mb-0">{heatingPlan.body}</p>
+          </div>
         </section>
       )}
 
-      <hr style={{ margin: "24px 0" }} />
+      <section className="card mb-3">
+        <div className="card-body">
+          <div className="row g-3">
+            <div className="col-6">
+              <h2 className="fs-6 fw-bold d-flex align-items-center flex-wrap gap-2 mb-2">
+                室内
+                {comfortLevel && <span className={levelBadge(comfortLevel.color)}>{comfortLevel.level}</span>}
+              </h2>
+              <p className="mb-0">気温 <strong className="fs-5">{indoor.temperature}℃</strong></p>
+              <p className="mb-1">湿度 <strong className="fs-5">{indoor.humidity}%</strong></p>
+              <p className="small text-body-secondary mb-0">不快指数: {indoorDI}</p>
+              <p className="small text-body-secondary mb-0">空気中の水分: <span className="text-nowrap">{indoorAH} g/m³</span></p>
+            </div>
+            <div className="col-6">
+              <h2 className="fs-6 fw-bold mb-2">屋外（札幌）</h2>
+              <p className="mb-0">気温 <strong className="fs-5">{outdoor.temperature}℃</strong></p>
+              <p className="mb-1">湿度 <strong className="fs-5">{outdoor.humidity}%</strong></p>
+              <p className="small text-body-secondary mb-0">不快指数: {outdoorDI}</p>
+              <p className="small text-body-secondary mb-0">空気中の水分: <span className="text-nowrap">{outdoorAH} g/m³</span></p>
+            </div>
+          </div>
 
-      <section style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, fontSize: 14 }}>
-        <div>
-          <h2 style={{ fontSize: 14, color: accessibleColors.secondary, display: "flex", alignItems: "center", gap: 6 }}>
-            室内
-            {comfortLevel && (
-              <span
-                style={{
-                  fontSize: 11,
-                  fontWeight: "bold",
-                  color: "#fff",
-                  backgroundColor: levelColors[comfortLevel.color] ?? accessibleColors.secondary,
-                  padding: "1px 6px",
-                  borderRadius: 3,
-                }}
-              >
-                {comfortLevel.level}
-              </span>
-            )}
-          </h2>
-          <p>{indoor.temperature}℃ / {indoor.humidity}%</p>
-          <p style={{ color: accessibleColors.secondary }}>DI: {indoorDI}</p>
-          <p style={{ color: accessibleColors.secondary, marginTop: 8 }}>AH: {indoorAH} g/m³</p>
-        </div>
-        <div>
-          <h2 style={{ fontSize: 14, color: accessibleColors.secondary }}>屋外（札幌）</h2>
-          <p>{outdoor.temperature}℃ / {outdoor.humidity}%</p>
-          <p style={{ color: accessibleColors.secondary }}>DI: {outdoorDI}</p>
-          <p style={{ color: accessibleColors.secondary, marginTop: 8 }}>AH: {outdoorAH} g/m³</p>
+          {indoor.co2 != null && (
+            <div className="border-top mt-3 pt-3">
+              <h2 className="fs-6 fw-bold mb-2">室内のCO2（二酸化炭素）</h2>
+              <p className="d-flex align-items-center gap-2 mb-1">
+                <strong className={`fs-5 ${levelText(co2Level?.color)}`}>{indoor.co2} ppm</strong>
+                {co2Level && <span className={levelBadge(co2Level.color)}>{co2Level.level}</span>}
+              </p>
+              {co2Level && <p className="small text-body-secondary mb-0">{co2Level.description}</p>}
+            </div>
+          )}
         </div>
       </section>
 
-      {indoor.co2 != null && (
-        <>
-          <hr style={{ margin: "16px 0", borderColor: "#eee" }} />
-          <section>
-            <h2 style={{ fontSize: 14, color: accessibleColors.secondary, marginBottom: 6 }}>室内CO2濃度</h2>
-            <p style={{ display: "flex", alignItems: "baseline", gap: 8, margin: 0 }}>
-              <strong style={{ fontSize: 20, color: levelColors[co2Level?.color] ?? accessibleColors.primary }}>
-                {indoor.co2} ppm
-              </strong>
-              {co2Level && (
-                <span
-                  style={{
-                    fontSize: 12,
-                    fontWeight: "bold",
-                    color: "#fff",
-                    backgroundColor: levelColors[co2Level.color] ?? accessibleColors.secondary,
-                    padding: "2px 8px",
-                    borderRadius: 4,
-                  }}
-                >
-                  {co2Level.level}
-                </span>
-              )}
-            </p>
-            {co2Level && (
-              <p style={{ fontSize: 13, color: accessibleColors.secondary, marginTop: 6 }}>{co2Level.description}</p>
-            )}
-          </section>
-        </>
-      )}
-
-      <hr style={{ margin: "16px 0", borderColor: "#eee" }} />
-
-      <section style={{ fontSize: 12, color: accessibleColors.secondary, lineHeight: 1.6 }}>
-        <h3 style={{ fontSize: 13, color: accessibleColors.primary, marginBottom: 8 }}>指標の説明</h3>
-        <p style={{ marginBottom: 6 }}>
-          <strong>DI（不快指数）</strong>：気温と湿度から快適さを判定
-        </p>
-        <p style={{ fontSize: 11, color: accessibleColors.secondary, marginLeft: 12, marginBottom: 12 }}>
-          ≤60: 快適 / 60-70: やや暑い / &gt;70: 不快（このアプリは70が判定基準）
-        </p>
-        <p style={{ marginBottom: 6 }}>
-          <strong>AH（絶対湿度）</strong>：実際に空気に含まれている水分量（g/m³）。相対湿度が同じでも気温が低いほど絶対湿度は低くなります。
-        </p>
-        <p style={{ marginTop: 12, marginBottom: 6 }}>
-          <strong>快適さ</strong>：室内の温度・湿度から判定（窓開け/エアコンの判定基準と同じ境界を使用）
-        </p>
-        <p style={{ fontSize: 11, color: accessibleColors.secondary, marginLeft: 12, marginBottom: 12 }}>
-          18℃未満: 寒い / DI&gt;75: 暑い / それ以外: 快適
-        </p>
-        <p style={{ marginTop: 12, marginBottom: 6 }}>
-          <strong>CO2濃度</strong>：室内の空気の淀み具合（CO2センサー付属マニュアルの基準に準拠）
-        </p>
-        <p style={{ fontSize: 11, color: accessibleColors.secondary, marginLeft: 12 }}>
-          400-1000: 良好（換気の良い居住空間の一般的なレベル） / 1000-1400: 注意（十分でない酸素濃度で、眠く不快なレベル） / 1400以上: 要換気（すぐに換気が必要）
-        </p>
+      <section className="card mb-3">
+        <div className="card-body small">
+          <h2 className="fs-6 fw-bold mb-3">数字の見方</h2>
+          <dl className="mb-0">
+            <dt>不快指数（DI）</dt>
+            <dd className="text-body-secondary mb-3">
+              気温と湿度から計算した、蒸し暑さの目安です。数字が大きいほど蒸し暑く、70をこえると、窓を開けるかエアコンを使うことをおすすめします。
+            </dd>
+            <dt>空気中の水分（絶対湿度・AH）</dt>
+            <dd className="text-body-secondary mb-3">
+              空気1m³の中に、水が何gあるかを表します。湿度の%が同じでも、気温が低いほど水の量は少なくなります。
+            </dd>
+            <dt>「寒い」「快適」「暑い」の分け方</dt>
+            <dd className="text-body-secondary mb-3">
+              18℃未満は「寒い」、不快指数が75をこえると「暑い」、それ以外は「快適」です。エアコンは早めに70からおすすめするので、「快適」でも冷房や除湿が出ることがあります。
+            </dd>
+            <dt>CO2（二酸化炭素）の濃さ</dt>
+            <dd className="text-body-secondary mb-0">
+              部屋の空気が入れかわっているかの目安です。1000ppm以下は「良好」、1000をこえると「注意」、1400をこえると「要換気」（すぐに換気が必要）です。CO2センサーの説明書の区分に合わせています。
+            </dd>
+          </dl>
+        </div>
       </section>
 
-      <p style={{ marginTop: 24, fontSize: 12, color: accessibleColors.secondary }}>
-        最終更新: {new Date(updatedAt).toLocaleString("ja-JP")}
-      </p>
+      <p className="small text-body-secondary">最終更新: {new Date(updatedAt).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" })}</p>
 
-      <NotificationSubscribeButton />
-
-      <div style={{ marginTop: 8 }}>
+      <div className="d-flex align-items-center justify-content-between">
+        <NotificationSubscribeButton />
         <LogoutButton />
       </div>
     </main>

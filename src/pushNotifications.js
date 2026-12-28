@@ -1,5 +1,6 @@
 import webpush from "web-push";
 import { config } from "./config.js";
+import { judgmentLabel } from "./logic.js";
 
 // data/latest.json の judgment / humidityNote / co2Note が変化した場合に、登録済みの
 // ブラウザ購読先（data/push-subscriptions.json）へWeb Pushを送る。
@@ -32,7 +33,7 @@ export function buildNotificationMessages(previous, current) {
   const messages = [];
 
   if (previous && previous.judgment !== current.judgment) {
-    messages.push({ title: `判定が変わりました: ${current.judgment}`, body: current.reason });
+    messages.push({ title: `判定が変わりました: ${judgmentLabel(current.judgment)}`, body: current.reason });
   }
 
   const previousNote = previous?.humidityNote ?? null;
@@ -41,7 +42,7 @@ export function buildNotificationMessages(previous, current) {
     if (currentNote) {
       messages.push({ title: "乾燥注意", body: currentNote });
     } else if (previousNote) {
-      messages.push({ title: "乾燥注意は解消しました", body: "室内の湿度が回復しました。" });
+      messages.push({ title: "乾燥注意は解消しました", body: "部屋の湿度が40%以上に戻りました。" });
     }
   }
 
@@ -49,9 +50,9 @@ export function buildNotificationMessages(previous, current) {
   const currentCo2Note = current.co2Note ?? null;
   if (previousCo2Note !== currentCo2Note) {
     if (currentCo2Note) {
-      messages.push({ title: "換気推奨", body: currentCo2Note });
+      messages.push({ title: "換気してください", body: currentCo2Note });
     } else if (previousCo2Note) {
-      messages.push({ title: "換気推奨は解消しました", body: "室内のCO2濃度が正常に戻りました。" });
+      messages.push({ title: "換気はもう十分です", body: "部屋のCO2が1000ppm以下に戻りました。" });
     }
   }
 

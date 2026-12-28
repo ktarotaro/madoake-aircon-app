@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { accessibleColors } from "../../lib/accessibleColors";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -32,26 +31,27 @@ export default function LoginPage() {
   }
 
   return (
-    <main style={{ maxWidth: 360, margin: "80px auto", padding: 16, fontFamily: "sans-serif" }}>
-      <h1 style={{ fontSize: 20, marginBottom: 16 }}>窓開け／エアコン判断アプリ</h1>
-      <form onSubmit={handleSubmit}>
-        <input
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="パスワード"
-          autoFocus
-          style={{ width: "100%", padding: 8, fontSize: 16, boxSizing: "border-box" }}
-        />
-        <button
-          type="submit"
-          disabled={loading}
-          style={{ width: "100%", padding: 8, marginTop: 8, fontSize: 16 }}
-        >
-          {loading ? "確認中…" : "ログイン"}
-        </button>
-        {error && <p style={{ color: accessibleColors.error, marginTop: 8 }}>{error}</p>}
-      </form>
+    <main className="container app-main py-5">
+      <div className="card">
+        <div className="card-body p-4">
+          <h1 className="h5 fw-bold mb-4">窓開け／エアコン判断アプリ</h1>
+          <form onSubmit={handleSubmit}>
+            <label htmlFor="password" className="form-label">パスワード</label>
+            <input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoFocus
+              className="form-control form-control-lg"
+            />
+            <button type="submit" disabled={loading} className="btn btn-primary fw-bold w-100 mt-3">
+              {loading ? "確認中…" : "ログイン"}
+            </button>
+            {error && <p role="alert" className="text-danger mt-3 mb-0">{error}</p>}
+          </form>
+        </div>
+      </div>
     </main>
   );
 }

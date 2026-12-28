@@ -5,7 +5,7 @@ import { config } from "../../../lib/config";
 export async function POST(request) {
   const githubToken = process.env.GITHUB_WRITE_TOKEN;
   if (!githubToken) {
-    return NextResponse.json({ error: "サーバー側の環境変数が未設定です" }, { status: 500 });
+    return NextResponse.json({ error: "アプリの設定が足りないため、操作できません。" }, { status: 500 });
   }
 
   const { subscription, unsubscribe } = await request.json();

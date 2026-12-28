@@ -50,18 +50,22 @@ export function dateLabelJa(targetDate) {
   return `${m}/${d}（${weekday}）`;
 }
 
-// 判定は上から順に当てはめ、最初に当たったものを使う
+// 判定は上から順に当てはめ、最初に当たったものを使う。aircon は通知とアプリにそのまま出す文
 export function decideHeatingPlan({ max, min }, thresholds) {
   if (max < thresholds.veryColdMax) {
-    return { storage: "強め", morning: null, daytime: "蓄熱に任せる", evening: "22時以降にエアコン" };
+    return {
+      storage: "強め",
+      aircon: "朝と日中はエアコンを使わず、寒ければ蓄熱暖房の送風で暖める。22時以降はエアコン。",
+    };
   }
   if (min <= thresholds.coldMin) {
-    return { storage: "中くらい", morning: null, daytime: "寒いときだけエアコンで補助", evening: "22時以降にエアコン" };
+    return {
+      storage: "中くらい",
+      aircon: "朝はエアコンを使わず、日中は寒いときだけ使う。22時以降はエアコン。",
+    };
   }
-  if (max < thresholds.mildMax) {
-    return { storage: "弱め", morning: "7:00", daytime: "在宅時に運転", evening: "夕方〜就寝に運転" };
-  }
-  return { storage: "切る〜最小", morning: "7:00", daytime: "在宅時に運転", evening: "夕方〜就寝に運転" };
+  const aircon = "エアコンは朝7:00にタイマーで入れる。日中は家にいるとき、夕方からは寝るまで使う。";
+  return { storage: max < thresholds.mildMax ? "弱め" : "切る〜最小", aircon };
 }
 
 // 「最高12℃・最低0℃」。アプリの表示は日をまたいでも読めるよう「明日」を付けない
@@ -72,14 +76,11 @@ export function tempSummary(temps) {
 // 通知文（ロック画面で読める長さ）
 export function buildHeatingMessage(temps, plan) {
   const title = `明日 ${tempSummary(temps)}`;
-  const storage = `蓄熱は「${plan.storage}」（22時までに設定）。`;
-  const aircon = plan.morning
-    ? `エアコンは朝${plan.morning}タイマー、${plan.evening}。`
-    : `朝のエアコンはなし、日中は${plan.daytime}、${plan.evening}。`;
-  return { title, body: storage + aircon };
+  const body = `蓄熱暖房は「${plan.storage}」に設定（前の晩の22時まで）。${plan.aircon}`;
+  return { title, body };
 }
 
 export const FORECAST_UNAVAILABLE_MESSAGE = {
   title: "明日の予報を取れませんでした",
-  body: "天気予報を見て、22時までに蓄熱量を決めてください。",
+  body: "天気予報を見て、22時までに蓄熱暖房の強さを決めてください。",
 };

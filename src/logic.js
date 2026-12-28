@@ -24,12 +24,12 @@ export function evaluateCo2Level(co2) {
   if (co2 === undefined || co2 === null) return null;
 
   if (co2 > VENTILATION_REQUIRED_CO2_THRESHOLD) {
-    return { level: "要換気", color: "red", description: "すぐに換気が必要です。" };
+    return { level: "要換気", color: "red", description: "すぐに換気してください。" };
   }
   if (co2 > HIGH_CO2_THRESHOLD) {
-    return { level: "注意", color: "yellow", description: "十分でない酸素濃度で、眠く不快なレベルです。" };
+    return { level: "注意", color: "yellow", description: "眠くなったり、不快に感じたりするレベルです。換気してください。" };
   }
-  return { level: "良好", color: "green", description: "換気の良い居住空間の一般的なレベルです。" };
+  return { level: "良好", color: "green", description: "換気がよくできている部屋のレベルです。" };
 }
 
 // 快適さ判定でのみ使う、体感寄りの「暑い」境界（2026-08-21）。decide()の判定基準
@@ -59,6 +59,16 @@ export function evaluateComfortLevel(temperature, humidity) {
     return { level: "暑い", color: "red", description: "気温・湿度が高く、蒸し暑く感じるレベルです。" };
   }
   return { level: "快適", color: "green", description: "気温・湿度ともに快適なレベルです。" };
+}
+
+// 判定の値（judgment）はプログラムの比較に使うので変えず、画面と通知に出す言葉だけを分かりやすくする（2026-12-28）
+const JUDGMENT_LABELS = {
+  どちらでもいい: "暑くも寒くもない",
+  "エアコン（暖房）またはストーブ": "部屋を暖める",
+};
+
+export function judgmentLabel(judgment) {
+  return JUDGMENT_LABELS[judgment] ?? judgment;
 }
 
 // 不快指数（DI）: 体感の快適さを判定する指標（暑さ側のみ意味を持つ）
@@ -115,12 +125,12 @@ export function decide({ indoor, outdoor, precipitation10m, alpha = DEFAULT_ALPH
 
   const humidityNote =
     indoor.humidity < DRY_HUMIDITY_THRESHOLD
-      ? "室内が乾燥気味です。加湿器の使用を検討してください。"
+      ? "部屋が乾燥しています。加湿器を使うのがおすすめです。"
       : null;
 
   const co2Note =
     indoor.co2 !== undefined && indoor.co2 > HIGH_CO2_THRESHOLD
-      ? "室内のCO2濃度が高めです。換気をおすすめします。"
+      ? "部屋のCO2（二酸化炭素）が増えています。換気してください。"
       : null;
 
   // 暑くて不快
@@ -134,7 +144,7 @@ export function decide({ indoor, outdoor, precipitation10m, alpha = DEFAULT_ALPH
     if (canOpenWindow) {
       return {
         judgment: "窓を開ける",
-        reason: `外気の方が${round1(indoor.temperature - outdoor.temperature)}℃涼しく、湿気も室内より${outdoorAH <= indoorAH ? "少なめ" : "同程度"}です。`,
+        reason: `外のほうが${round1(indoor.temperature - outdoor.temperature)}℃涼しく、湿気も部屋${outdoorAH <= indoorAH ? "より少なめ" : "とあまり変わりません"}${outdoorAH <= indoorAH ? "です" : ""}。`,
         humidityNote,
         co2Note,
         ...metrics,
@@ -149,14 +159,14 @@ export function decide({ indoor, outdoor, precipitation10m, alpha = DEFAULT_ALPH
 
     let reason;
     if (isRaining) {
-      reason = "雨天のため換気非推奨です。";
+      reason = "雨や雪が降っているので、窓を開けるのはおすすめしません。";
     } else if (isHumidityDriven) {
       // 除湿を選ぶ理由（室内湿度が高いこと）は、屋外の温度事情より優先して伝える
-      reason = "気温よりも湿気が原因の不快感のため、除湿が有効です。";
+      reason = "部屋の湿気が多いので、除湿が向いています。";
     } else if (isOutdoorCoolerAndDrier) {
-      reason = "外気の方が涼しいですが、屋外も蒸し暑く、窓を開けても十分涼しくなりません。";
+      reason = "外のほうが涼しいですが、外も蒸し暑いので、窓を開けても十分涼しくなりません。";
     } else {
-      reason = "外気を入れると余計蒸し暑くなります。";
+      reason = "窓を開けると、暑い空気や湿気が入って、もっと蒸し暑くなります。";
     }
 
     return {
@@ -181,7 +191,7 @@ export function decide({ indoor, outdoor, precipitation10m, alpha = DEFAULT_ALPH
     if (canOpenWindow) {
       return {
         judgment: "窓を開ける",
-        reason: `外気の方が${round1(outdoor.temperature - indoor.temperature)}℃暖かいです。`,
+        reason: `外のほうが${round1(outdoor.temperature - indoor.temperature)}℃暖かいです。`,
         humidityNote,
         co2Note,
         ...metrics,
@@ -190,11 +200,11 @@ export function decide({ indoor, outdoor, precipitation10m, alpha = DEFAULT_ALPH
 
     let reason;
     if (isRaining) {
-      reason = "雨天かつ室内が冷えています。";
+      reason = "部屋が冷えています。雨や雪が降っているので、窓を開けるのはおすすめしません。";
     } else if (isOutdoorWarmer) {
-      reason = "外気の方が暖かいですが、屋外もまだ寒く、窓を開けても十分暖まりません。";
+      reason = "外のほうが暖かいですが、外もまだ寒いので、窓を開けても十分暖まりません。";
     } else {
-      reason = "室内が冷えています。";
+      reason = "部屋が冷えています。";
     }
 
     return {
@@ -210,7 +220,7 @@ export function decide({ indoor, outdoor, precipitation10m, alpha = DEFAULT_ALPH
   // 快適域（湿度だけ乾燥している可能性はhumidityNoteで補足）
   return {
     judgment: "どちらでもいい",
-    reason: "室内はすでに快適な状態です。",
+    reason: "今は、冷やしたり暖めたりしなくて大丈夫です。",
     humidityNote,
     co2Note,
     ...metrics,

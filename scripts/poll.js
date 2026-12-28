@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { getCo2MeterStatus } from "../src/switchbotClient.js";
 import { getAmedasStatus } from "../src/weatherClient.js";
-import { decide } from "../src/logic.js";
+import { decide, judgmentLabel } from "../src/logic.js";
 import { evaluateAcFeedback, evaluateOvercooling } from "../src/acFeedback.js";
 import { sendPushToAll, buildNotificationMessages } from "../src/pushNotifications.js";
 import { config } from "../src/config.js";
@@ -50,6 +50,7 @@ const output = {
   indoor,
   outdoor: { ...outdoor, observedAt: outdoorRaw.observedAt },
   ...result,
+  judgmentLabel: judgmentLabel(result.judgment),
   acFeedback,
   overcoolingWarning,
 };

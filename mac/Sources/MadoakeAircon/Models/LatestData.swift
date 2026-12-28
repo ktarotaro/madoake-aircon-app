@@ -5,6 +5,7 @@ struct LatestData: Codable {
     let indoor: Reading
     let outdoor: OutdoorReading
     let judgment: String
+    let judgmentLabel: String? // 画面と通知に出す言葉（判定の比較には judgment を使う）
     let reason: String
     let recommendedTemperature: Double?
     let recommendedFanSpeed: String?
@@ -50,8 +51,13 @@ struct LatestData: Codable {
         let message: String
     }
 
+    var displayJudgment: String { judgmentLabel ?? judgment }
+
     var updatedAtDate: Date? {
-        ISO8601DateFormatter().date(from: updatedAt)
+        // 「…32.028Z」のように秒の小数が付くので、小数ありの形で読む（既定の形では読めない）
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return formatter.date(from: updatedAt)
     }
 
     // 冷房・除湿判定のみエアコン実行ボタンの対象（バックエンド・フロントエンドと同じ安全設定）

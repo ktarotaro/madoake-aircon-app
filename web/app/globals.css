@@ -1,0 +1,92 @@
+/* アプリの配色と見た目の決まり（2026-12-28）。Bootstrap 5.3 の変数を上書きする。
+   文字は AAA（7:1以上）、枠線などの文字以外は 3:1以上。かっこ内は白／薄い青の背景との比。
+   Bootstrap は明るい表示だけを使い、色は必ずここで決める。 */
+:root,
+[data-bs-theme="light"] {
+  color-scheme: light;
+
+  --app-primary: #004a9f; /* プライマリー（8.47／7.50） */
+  --app-primary-dark: #003c82; /* 押したとき（白文字と10.67） */
+  --app-secondary: #3b82d6; /* セカンダリー。枠線専用で文字には使わない（3.93／3.48） */
+  --app-tint: #eaf2fb; /* 薄い青の背景 */
+  --app-line: #71839b; /* カードの枠・区切り線（3.87／3.43） */
+
+  --bs-primary: #004a9f;
+  --bs-primary-rgb: 0, 74, 159;
+  --bs-success: #0b5d2a; /* 8.04／7.11 */
+  --bs-success-rgb: 11, 93, 42;
+  --bs-warning: #7a4300; /* 7.98／7.07 */
+  --bs-warning-rgb: 122, 67, 0;
+  --bs-danger: #96190f; /* 8.60／7.61 */
+  --bs-danger-rgb: 150, 25, 15;
+
+  --bs-body-color: #000000;
+  --bs-body-color-rgb: 0, 0, 0;
+  --bs-body-bg: #eaf2fb;
+  --bs-body-bg-rgb: 234, 242, 251;
+  --bs-secondary-color: #454b54; /* 補助の文字（8.80／7.79） */
+  --bs-border-color: #71839b;
+  --bs-border-radius: 0.5rem;
+  --bs-body-font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+}
+
+.app-main {
+  max-width: 30rem;
+}
+
+.card {
+  --bs-card-bg: #ffffff;
+  --bs-card-border-color: var(--app-line);
+  --bs-card-border-radius: 0.75rem;
+  --bs-card-inner-border-radius: calc(0.75rem - 1px);
+}
+
+.btn {
+  min-height: 2.75rem;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--app-primary);
+  --bs-btn-border-color: var(--app-primary);
+  --bs-btn-hover-bg: var(--app-primary-dark);
+  --bs-btn-hover-border-color: var(--app-primary-dark);
+  --bs-btn-active-bg: var(--app-primary-dark);
+  --bs-btn-active-border-color: var(--app-primary-dark);
+  --bs-btn-disabled-bg: var(--app-primary);
+  --bs-btn-disabled-border-color: var(--app-primary);
+}
+
+/* 副のボタン：枠はセカンダリー、文字はプライマリー */
+.btn-outline-primary {
+  --bs-btn-color: var(--app-primary);
+  --bs-btn-bg: #ffffff;
+  --bs-btn-border-color: var(--app-secondary);
+  --bs-btn-border-width: 2px;
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-hover-bg: var(--app-primary);
+  --bs-btn-hover-border-color: var(--app-primary);
+  --bs-btn-active-color: #ffffff;
+  --bs-btn-active-bg: var(--app-primary-dark);
+  --bs-btn-active-border-color: var(--app-primary-dark);
+  --bs-btn-disabled-color: var(--app-primary);
+  --bs-btn-disabled-border-color: var(--app-secondary);
+}
+
+.btn-link {
+  --bs-btn-color: var(--app-primary);
+  --bs-btn-hover-color: var(--app-primary-dark);
+  --bs-btn-active-color: var(--app-primary-dark);
+}
+
+.form-control::placeholder {
+  color: var(--bs-secondary-color);
+  opacity: 1;
+}
+
+/* 選択中の印は黄色と黒の二重にする（デジタル庁デザインシステムのフォーカスの考え方） */
+.btn:focus-visible,
+.form-control:focus {
+  outline: 3px solid #000000;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #ffd43d;
+}

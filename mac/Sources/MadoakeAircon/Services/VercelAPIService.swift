@@ -64,7 +64,7 @@ final class VercelAPIService {
         let (data, response) = try await session.data(for: request)
 
         guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
-            throw VercelAPIError.server("データを取得できませんでした")
+            throw VercelAPIError.server("データを読めませんでした")
         }
 
         let decoder = JSONDecoder()
@@ -81,7 +81,7 @@ final class VercelAPIService {
         guard let http = response as? HTTPURLResponse else { return nil }
         if http.statusCode == 404 { return nil }
         guard http.statusCode == 200 else {
-            throw VercelAPIError.server("暖房の段取りを取得できませんでした")
+            throw VercelAPIError.server("暖房の使い方を読めませんでした")
         }
         return try JSONDecoder().decode(HeatingPlan.self, from: data)
     }
@@ -104,7 +104,7 @@ final class VercelAPIService {
 
         guard http.statusCode == 200 else {
             let message = (try? JSONDecoder().decode([String: String].self, from: data))?["error"]
-            throw VercelAPIError.server(message ?? "エアコン操作に失敗しました")
+            throw VercelAPIError.server(message ?? "エアコンを操作できませんでした")
         }
     }
 }

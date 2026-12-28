@@ -106,7 +106,7 @@ final class AppViewModel: ObservableObject {
 
         do {
             try await api.applyAc(action: action)
-            actionResultMessage = "送信しました。実際に反応しているか目視で確認してください。"
+            actionResultMessage = "送りました。エアコンが動いているか、自分の目で確かめてください。"
             await refresh()
         } catch {
             errorMessage = (error as? VercelAPIError)?.errorDescription ?? error.localizedDescription

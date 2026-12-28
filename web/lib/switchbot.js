@@ -40,7 +40,7 @@ export async function sendAcCommand({
   power = "on",
 }) {
   if (power === "on" && !ALLOWED_AC_MODES.has(mode)) {
-    throw new Error("安全設定により、このモードでのエアコン操作は許可されていません。");
+    throw new Error("安全のため、このアプリからは冷房と除湿しか使えません。");
   }
 
   const parameter = `${Math.round(temperature)},${mode},${fanSpeed},${power}`;
@@ -53,7 +53,8 @@ export async function sendAcCommand({
   const body = await res.json();
 
   if (body.statusCode !== 100) {
-    throw new Error(`SwitchBot APIエラー: ${JSON.stringify(body)}`);
+    console.error(`SwitchBot APIエラー: ${JSON.stringify(body)}`);
+    throw new Error("エアコンに送れませんでした。もう一度試すか、リモコンで操作してください。");
   }
 
   return body;

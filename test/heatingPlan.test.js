@@ -50,13 +50,13 @@ test("通知文：最高5℃・最低0℃", () => {
   const temps = { max: 5, min: 0 };
   const message = buildHeatingMessage(temps, decideHeatingPlan(temps, t));
   assert.equal(message.title, "明日 最高5℃・最低0℃");
-  assert.equal(message.body, "蓄熱は「切る〜最小」（22時までに設定）。エアコンは朝7:00タイマー、夕方〜就寝に運転。");
+  assert.equal(message.body, "蓄熱暖房は「切る〜最小」に設定（前の晩の22時まで）。エアコンは朝7:00にタイマーで入れる。日中は家にいるとき、夕方からは寝るまで使う。");
 });
 
 test("通知文：朝のエアコンなしの日", () => {
   const temps = { max: -2, min: -8 };
   const message = buildHeatingMessage(temps, decideHeatingPlan(temps, t));
-  assert.equal(message.body, "蓄熱は「強め」（22時までに設定）。朝のエアコンはなし、日中は蓄熱に任せる、22時以降にエアコン。");
+  assert.equal(message.body, "蓄熱暖房は「強め」に設定（前の晩の22時まで）。朝と日中はエアコンを使わず、寒ければ蓄熱暖房の送風で暖める。22時以降はエアコン。");
 });
 
 test("日本時間21時（UTC 12時）の明日", () => {

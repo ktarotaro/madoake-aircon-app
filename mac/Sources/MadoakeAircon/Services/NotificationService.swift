@@ -22,7 +22,7 @@ enum NotificationService {
 
     static func notifyJudgmentChanged(from previous: String?, to current: LatestData) {
         guard let previous, previous != current.judgment else { return }
-        send(title: "判定が変わりました: \(current.judgment)", body: current.reason)
+        send(title: "判定が変わりました: \(current.displayJudgment)", body: current.reason)
     }
 
     // 乾燥注意（humidityNote）の有無が変わったときに通知する（判定＝judgmentとは独立した項目のため別枠で監視）
@@ -32,7 +32,7 @@ enum NotificationService {
         if let note = current.humidityNote {
             send(title: "乾燥注意", body: note)
         } else if previous != nil {
-            send(title: "乾燥注意は解消しました", body: "室内の湿度が回復しました。")
+            send(title: "乾燥注意は解消しました", body: "部屋の湿度が40%以上に戻りました。")
         }
     }
 
@@ -41,9 +41,9 @@ enum NotificationService {
         guard previous != current.co2Note else { return }
 
         if let note = current.co2Note {
-            send(title: "換気推奨", body: note)
+            send(title: "換気してください", body: note)
         } else if previous != nil {
-            send(title: "換気推奨は解消しました", body: "室内のCO2濃度が正常に戻りました。")
+            send(title: "換気はもう十分です", body: "部屋のCO2が1000ppm以下に戻りました。")
         }
     }
 

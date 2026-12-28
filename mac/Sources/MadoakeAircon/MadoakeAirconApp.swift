@@ -16,7 +16,7 @@ struct MadoakeAirconApp: App {
     }
 
     private var menuBarTitle: String {
-        viewModel.latest?.judgment ?? "窓開け／エアコン"
+        viewModel.latest?.displayJudgment ?? "窓開け／エアコン"
     }
 
     private var menuBarIcon: String {

@@ -14,7 +14,7 @@ export function evaluateAcFeedback({ commandRecord, currentIndoorTemperature, no
   const elapsedMin = (now.getTime() - new Date(commandRecord.sentAt).getTime()) / 60000;
 
   if (elapsedMin < CHECK_WINDOW_START_MIN) {
-    return { status: "checking", message: `エアコンへの反応を確認中です（送信から${Math.round(elapsedMin)}分経過）。` };
+    return { status: "checking", message: `エアコンが効いているか確認中です（送ってから${Math.round(elapsedMin)}分）。` };
   }
 
   if (elapsedMin > CHECK_WINDOW_END_MIN) {
@@ -27,13 +27,13 @@ export function evaluateAcFeedback({ commandRecord, currentIndoorTemperature, no
   if (tempChange <= -MEANINGFUL_TEMP_CHANGE) {
     return {
       status: "ok",
-      message: `${commandRecord.modeLabel}に反応している可能性が高いです（送信時より${Math.abs(roundedChange)}℃低下）。`,
+      message: `${commandRecord.modeLabel}が効いているようです（送ったときより${Math.abs(roundedChange)}℃下がりました）。`,
     };
   }
 
   return {
     status: "warning",
-    message: `${commandRecord.modeLabel}に反応していない可能性があります。ご確認ください（送信時からの変化：${roundedChange}℃）。`,
+    message: `${commandRecord.modeLabel}が効いていないかもしれません。エアコンが動いているか見てください（送ったときからの室温の変化：${roundedChange}℃）。`,
   };
 }
 
@@ -62,7 +62,8 @@ export function evaluateOvercooling({ commandRecord, currentIndoorTemperature, n
       hour: "2-digit",
       minute: "2-digit",
     });
-    return `室温が送信時(${sentAtLabel})の目標温度(${commandRecord.temperature}℃)より下がりすぎています（現在${currentIndoorTemperature}℃）。エアコンの設定を確認してください。※現在画面に表示中の推奨設定温度とは異なる場合があります。`;
+    // 今の室温は入れない（室温が少し変わるたびに別の文とみなされ、通知が何度も出るため）
+    return `室温が下がりすぎています。エアコンの設定を確認してください（${sentAtLabel}に送った設定は${commandRecord.temperature}℃）。`;
   }
 
   return null;
