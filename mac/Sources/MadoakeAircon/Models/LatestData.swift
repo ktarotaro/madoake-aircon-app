@@ -61,6 +61,14 @@ struct LatestData: Codable {
     }
 
     // 冷房・除湿判定のみエアコン実行ボタンの対象（バックエンド・フロントエンドと同じ安全設定）
+    // 数字が1時間より古いときに画面へ出す文（Web版の web/lib/stale.js と同じ）
+    func staleMessage(now: Date = Date()) -> String? {
+        guard let updatedAtDate else { return nil }
+        let minutes = Int(now.timeIntervalSince(updatedAtDate) / 60)
+        guard minutes > 60 else { return nil }
+        return "数字が古くなっています（\(minutes / 60)時間以上前）。今の部屋とは違うかもしれません。"
+    }
+
     var isAcExecutable: Bool {
         judgment == "エアコン（冷房）" || judgment == "エアコン（除湿）"
     }

@@ -1,14 +1,14 @@
 // エアコンを操作し、送信したコマンドの記録を data/ac-last-command.json に残す。
 //
 // 使い方:
-//   node scripts/apply-ac.js       … data/latest.json の判定に基づきONにする
+//   node scripts/apply-ac.js       … data ブランチの data/latest.json の判定に基づきONにする
 //   node scripts/apply-ac.js off   … OFFにする
 //
-// 【重要】このスクリプトは自動cron（poll.yml）からは呼び出されない。
+// 【重要】このスクリプトは15分ごとの更新（web/app/api/poll）からは呼び出されない。
 // 必ず人間が最新の判定内容を目視確認したうえで、手動で実行すること。
 // 赤外線リモコンは一方通行の信号のため、エアコンが実際にその通り反応したかは
 // API側では確認できない。最終的な確認は必ず目視で行うこと。
-import { readFile, writeFile } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import { sendAcCommand, AC_MODE, AC_FAN_SPEED, fanSpeedFromLabel } from "../src/switchbotClient.js";
 import { config } from "../src/config.js";
 
@@ -36,7 +36,13 @@ if (isOff) {
     indoorTemperatureAtCommand: null,
   };
 } else {
-  const latest = JSON.parse(await readFile("data/latest.json", "utf8"));
+  // 判定は data ブランチに15分ごとに保存される。古い判定でエアコンをつけないよう、1時間より古ければ止める
+  const res = await fetch(`https://raw.githubusercontent.com/ktarotaro/madoake-aircon-app/data/data/latest.json`);
+  if (!res.ok) throw new Error(`最新の判定を読めませんでした: ${res.status}`);
+  const latest = await res.json();
+  if (Date.now() - new Date(latest.updatedAt).getTime() > 60 * 60 * 1000) {
+    throw new Error("判定が1時間より古いため、エアコンをつけません。");
+  }
 
   // 安全設定：暖房・自動モードは対象外（本人の明示的な指示、2026-07-22）。
   // 「エアコン（暖房）またはストーブ」判定の場合は自動操作せず、手動対応を促すのみ。

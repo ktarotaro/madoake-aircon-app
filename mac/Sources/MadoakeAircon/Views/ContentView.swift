@@ -129,6 +129,9 @@ struct ContentView: View {
 
     private func judgmentCard(_ latest: LatestData) -> some View {
         VStack(alignment: .leading, spacing: 8) {
+            if let stale = latest.staleMessage() {
+                text("⚠ \(stale)", size: 14, bold: true, color: SystemStatusColor.error)
+            }
             text(latest.displayJudgment, size: 24, bold: true, color: SystemStatusColor.brand)
             text(latest.reason, size: 14)
 

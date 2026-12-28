@@ -40,7 +40,7 @@ export async function POST(request) {
       indoorTemperatureAtCommand: null,
     };
   } else {
-    const { data: latest } = await getJsonFile({ ...repoArgs, path: config.latestJsonPath });
+    const { data: latest } = await getJsonFile({ ...repoArgs, branch: config.dataBranch, path: config.latestJsonPath });
 
     if (!latest) {
       return NextResponse.json({ error: "最新のデータを読めませんでした。少し待ってから、もう一度試してください。" }, { status: 500 });

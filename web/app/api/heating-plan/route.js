@@ -122,7 +122,7 @@ async function handle(request) {
   });
 
   if (deadEndpoints.length > 0) {
-    console.log(`解除済みの購読先が${deadEndpoints.length}件ありました（次の poll.js の送信時に削除されます）`);
+    console.log(`解除済みの購読先が${deadEndpoints.length}件ありました（次の判定の通知を送るときに削除されます）`);
   }
 
   return NextResponse.json({ ok: true, ...result });

@@ -19,7 +19,7 @@ final class VercelAPIService {
 
     private let baseURL = URL(string: "https://madoake-aircon-app.vercel.app")!
     private let latestJSONURL = URL(
-        string: "https://raw.githubusercontent.com/ktarotaro/madoake-aircon-app/main/data/latest.json"
+        string: "https://raw.githubusercontent.com/ktarotaro/madoake-aircon-app/data/data/latest.json"
     )!
 
     private let heatingPlanJSONURL = URL(
