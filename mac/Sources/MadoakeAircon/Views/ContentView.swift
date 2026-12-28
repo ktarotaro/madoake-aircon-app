@@ -146,9 +146,6 @@ struct ContentView: View {
             if let note = latest.humidityNote {
                 text("⚠ \(note)", size: 14, color: SystemStatusColor.warning)
             }
-            if let note = latest.co2Note {
-                text("💨 \(note)", size: 14, color: SystemStatusColor.warning)
-            }
 
             VStack(spacing: 8) {
                 if latest.isAcExecutable {

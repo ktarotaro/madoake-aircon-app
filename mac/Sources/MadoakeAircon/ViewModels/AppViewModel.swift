@@ -74,15 +74,14 @@ final class AppViewModel: ObservableObject {
         defer { isLoading = false }
 
         do {
-            let previousJudgment = latest?.judgment
+            let previousLatest = latest
             let previousHumidityNote = latest?.humidityNote
-            let previousCo2Note = latest?.co2Note
             let previousOvercoolingWarning = latest?.overcoolingWarning
             let newLatest = try await api.fetchLatest()
             latest = newLatest
-            NotificationService.notifyJudgmentChanged(from: previousJudgment, to: newLatest)
+            NotificationService.notifyJudgmentChanged(from: previousLatest, to: newLatest)
             NotificationService.notifyHumidityNoteChanged(from: previousHumidityNote, to: newLatest)
-            NotificationService.notifyCo2NoteChanged(from: previousCo2Note, to: newLatest)
+            NotificationService.notifyCo2NoteChanged(from: previousLatest, to: newLatest)
             NotificationService.notifyOvercoolingChanged(from: previousOvercoolingWarning, to: newLatest)
         } catch {
             errorMessage = (error as? VercelAPIError)?.errorDescription ?? error.localizedDescription

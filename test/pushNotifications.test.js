@@ -57,3 +57,17 @@ test("冷えすぎ警告が続いている（変化なし） → 通知なし", 
   const current = { judgment: "エアコン（冷房）", reason: "冷房中", humidityNote: null, overcoolingWarning: "室温が目標より下がりすぎています。" };
   assert.deepEqual(buildNotificationMessages(previous, current), []);
 });
+
+test("判定の値は同じでも、換気の見出しに変わった → 通知は1件だけ", () => {
+  const previous = { judgment: "どちらでもいい", judgmentLabel: "窓は閉めておく", humidityNote: null, co2Note: null };
+  const current = { judgment: "どちらでもいい", judgmentLabel: "数分だけ窓を開けて換気", reason: "CO2が増えています", humidityNote: null, co2Note: "換気してください" };
+  const messages = buildNotificationMessages(previous, current);
+  assert.equal(messages.length, 1);
+  assert.match(messages[0].title, /数分だけ窓を開けて換気/);
+});
+
+test("見出しが無い古いデータとの比較 → 判定の値が同じなら通知なし", () => {
+  const previous = { judgment: "どちらでもいい", humidityNote: null };
+  const current = { judgment: "どちらでもいい", judgmentLabel: "窓は閉めておく", reason: "", humidityNote: null };
+  assert.deepEqual(buildNotificationMessages(previous, current), []);
+});

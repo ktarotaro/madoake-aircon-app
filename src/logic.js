@@ -61,16 +61,6 @@ export function evaluateComfortLevel(temperature, humidity) {
   return { level: "快適", color: "green", description: "気温・湿度ともに快適なレベルです。" };
 }
 
-// 判定の値（judgment）はプログラムの比較に使うので変えず、画面と通知に出す言葉だけを分かりやすくする（2026-12-28）
-const JUDGMENT_LABELS = {
-  どちらでもいい: "室温はちょうどいい",
-  "エアコン（暖房）またはストーブ": "部屋を暖める",
-};
-
-export function judgmentLabel(judgment) {
-  return JUDGMENT_LABELS[judgment] ?? judgment;
-}
-
 // 不快指数（DI）: 体感の快適さを判定する指標（暑さ側のみ意味を持つ）
 export function calculateDI(temperature, humidity) {
   return 0.81 * temperature + 0.01 * humidity * (0.99 * temperature - 14.3) + 46.3;
@@ -102,6 +92,8 @@ export function recommendCoolingFanSpeed(currentTemperature, recommendedTemperat
 }
 
 /**
+ * 戻り値の judgment はエアコン操作の可否や通知の比較に使う内部の値。
+ * 画面と通知に出すのは judgmentLabel（見出し）と reason（説明）で、describe() が作る。
  * @param {{temperature: number, humidity: number, co2?: number}} indoor
  * @param {{temperature: number, humidity: number}} outdoor
  * @param {number} precipitation10m 直近10分間の降水量(mm)
@@ -112,9 +104,26 @@ export function decide({ indoor, outdoor, precipitation10m, alpha = DEFAULT_ALPH
   const outdoorDI = calculateDI(outdoor.temperature, outdoor.humidity);
   const indoorAH = calculateAH(indoor.temperature, indoor.humidity);
   const outdoorAH = calculateAH(outdoor.temperature, outdoor.humidity);
-  const isRaining = precipitation10m > 0;
 
-  const metrics = {
+  // 部屋と外を「寒い・ちょうどいい・蒸し暑い」に分ける（2026-12-28、本人と整理したパターン）
+  const situation = {
+    room: classify(indoor.temperature, indoorDI),
+    outside: classify(outdoor.temperature, outdoorDI),
+    isRaining: precipitation10m > 0,
+    isOutsideDamp: outdoorAH > indoorAH + alpha, // 窓を開けると湿気が入る
+    needsVentilation: indoor.co2 !== undefined && indoor.co2 !== null && indoor.co2 > HIGH_CO2_THRESHOLD,
+  };
+
+  const choice = choose(situation, indoor);
+
+  return {
+    judgment: choice.judgment,
+    ...describe({ ...situation, judgment: choice.judgment, indoor, outdoor }),
+    ...(choice.recommendedTemperature !== undefined && { recommendedTemperature: choice.recommendedTemperature }),
+    ...(choice.recommendedFanSpeed !== undefined && { recommendedFanSpeed: choice.recommendedFanSpeed }),
+    humidityNote:
+      indoor.humidity < DRY_HUMIDITY_THRESHOLD ? "部屋が乾燥しています。加湿器を使うのがおすすめです。" : null,
+    co2Note: situation.needsVentilation ? "部屋のCO2（二酸化炭素）が増えています。換気してください。" : null,
     indoorDI: round1(indoorDI),
     outdoorDI: round1(outdoorDI),
     indoorAH: round1(indoorAH),
@@ -122,119 +131,106 @@ export function decide({ indoor, outdoor, precipitation10m, alpha = DEFAULT_ALPH
     co2Level: evaluateCo2Level(indoor.co2),
     comfortLevel: evaluateComfortLevel(indoor.temperature, indoor.humidity),
   };
+}
 
-  const humidityNote =
-    indoor.humidity < DRY_HUMIDITY_THRESHOLD
-      ? "部屋が乾燥しています。加湿器を使うのがおすすめです。"
-      : null;
+function classify(temperature, di) {
+  if (di > COMFORTABLE_DI_THRESHOLD) return "蒸し暑い";
+  if (temperature < COLD_TEMP_THRESHOLD) return "寒い";
+  return "ちょうどいい";
+}
 
-  const co2Note =
-    indoor.co2 !== undefined && indoor.co2 > HIGH_CO2_THRESHOLD
-      ? "部屋のCO2（二酸化炭素）が増えています。換気してください。"
-      : null;
-
-  // 暑くて不快
-  if (indoorDI > COMFORTABLE_DI_THRESHOLD) {
-    // 屋外の方が涼しく乾いているだけでなく、屋外条件自体が快適圏（DI以下）であることも確認する。
-    // 屋外が「室内よりマシ」なだけで実際は暑い場合、窓を開けても十分涼しくならないため。
-    const isOutdoorCoolerAndDrier =
-      !isRaining && outdoor.temperature < indoor.temperature && outdoorAH <= indoorAH + alpha;
-    const canOpenWindow = isOutdoorCoolerAndDrier && outdoorDI <= COMFORTABLE_DI_THRESHOLD;
-
-    if (canOpenWindow) {
-      return {
-        judgment: "窓を開ける",
-        reason: `外のほうが${round1(indoor.temperature - outdoor.temperature)}℃涼しく、湿気も部屋${outdoorAH <= indoorAH ? "より少なめ" : "とあまり変わりません"}${outdoorAH <= indoorAH ? "です" : ""}。`,
-        humidityNote,
-        co2Note,
-        ...metrics,
-      };
-    }
+// 部屋の温度と湿気だけで決める判定（CO2は見出しと説明にだけ反映する）
+function choose({ room, outside, isRaining, isOutsideDamp }, indoor) {
+  if (room === "蒸し暑い") {
+    if (!isRaining && outside !== "蒸し暑い" && !isOutsideDamp) return { judgment: "窓を開ける" };
 
     const isHumidityDriven = indoor.humidity >= HIGH_HUMIDITY_THRESHOLD;
     const recommendedTemperature = recommendCoolingTemp(indoor.humidity);
-    const recommendedFanSpeed = isHumidityDriven
-      ? "弱風"
-      : recommendCoolingFanSpeed(indoor.temperature, recommendedTemperature);
-
-    let reason;
-    if (isRaining) {
-      reason = "雨や雪が降っているので、窓を開けるのはおすすめしません。";
-    } else if (isHumidityDriven) {
-      // 除湿を選ぶ理由（室内湿度が高いこと）は、屋外の温度事情より優先して伝える
-      reason = "部屋の湿気が多いので、除湿が向いています。";
-    } else if (isOutdoorCoolerAndDrier) {
-      reason = "外のほうが涼しいですが、外も蒸し暑いので、窓を開けても十分涼しくなりません。";
-    } else {
-      reason = "窓を開けると、暑い空気や湿気が入って、もっと蒸し暑くなります。";
-    }
-
     return {
       judgment: isHumidityDriven ? "エアコン（除湿）" : "エアコン（冷房）",
-      reason,
       recommendedTemperature,
-      recommendedFanSpeed,
-      humidityNote,
-      co2Note,
-      ...metrics,
+      recommendedFanSpeed: isHumidityDriven
+        ? "弱風"
+        : recommendCoolingFanSpeed(indoor.temperature, recommendedTemperature),
     };
   }
 
-  // 寒い
-  if (indoor.temperature < COLD_TEMP_THRESHOLD) {
-    // 暑い側と同様、屋外の方が室内より暖かいだけでなく、屋外条件自体が「寒い」を脱しているか
-    // （COLD_TEMP_THRESHOLD以上）も確認する。屋外が「室内よりマシ」なだけでまだ寒い場合、
-    // 窓を開けても十分暖まらないため。
-    const isOutdoorWarmer = !isRaining && outdoor.temperature > indoor.temperature;
-    const canOpenWindow = isOutdoorWarmer && outdoor.temperature >= COLD_TEMP_THRESHOLD;
-
-    if (canOpenWindow) {
-      return {
-        judgment: "窓を開ける",
-        reason: `外のほうが${round1(outdoor.temperature - indoor.temperature)}℃暖かいです。`,
-        humidityNote,
-        co2Note,
-        ...metrics,
-      };
-    }
-
-    let reason;
-    if (isRaining) {
-      reason = "部屋が冷えています。雨や雪が降っているので、窓を開けるのはおすすめしません。";
-    } else if (isOutdoorWarmer) {
-      reason = "外のほうが暖かいですが、外もまだ寒いので、窓を開けても十分暖まりません。";
-    } else {
-      reason = "部屋が冷えています。";
-    }
-
-    return {
-      judgment: "エアコン（暖房）またはストーブ",
-      reason,
-      recommendedTemperature: HEATING_TARGET_TEMP,
-      humidityNote,
-      co2Note,
-      ...metrics,
-    };
+  if (room === "寒い") {
+    // 外もまだ寒いとき（18℃未満）は、部屋より暖かくても、窓を開けて十分には暖まらない
+    if (!isRaining && outside !== "寒い") return { judgment: "窓を開ける" };
+    return { judgment: "エアコン（暖房）またはストーブ", recommendedTemperature: HEATING_TARGET_TEMP };
   }
 
-  // 快適域（湿度だけ乾燥している可能性はhumidityNoteで補足）
-  return {
-    judgment: "どちらでもいい",
-    reason: comfortableReason(indoor, outdoor, co2Note !== null),
-    humidityNote,
-    co2Note,
-    ...metrics,
-  };
+  return { judgment: "どちらでもいい" };
 }
 
-// 室温がちょうどいいときの説明。外が寒い日は暖房で保てている温度なので、「暖めなくてよい」
-// 「窓を開けてよい」と読める文にしない（2026-12-28、本人の指摘）。
-// CO2が多いときは換気の案内（co2Note）と食い違うため、窓を閉める案内は出さない。
-function comfortableReason(indoor, outdoor, needsVentilation) {
-  const room = `部屋は${indoor.temperature.toFixed(1)}℃です。`;
-  if (outdoor.temperature >= COLD_TEMP_THRESHOLD) return `${room}エアコンはつけなくて大丈夫です。`;
-  const heating = "暖房は今のままで大丈夫です。";
-  return needsVentilation ? `${room}${heating}` : `${room}外は寒いので、窓は閉めておきましょう。${heating}`;
+// 見出し（窓をどうするか）と説明を、パターンごとに作る（文言は2026-12-28に本人が決定）。
+// アプリは暖房・冷房がついているかを知らないので、「ついていたら」の形で書く。
+function describe({ room, outside, isRaining, isOutsideDamp, needsVentilation, judgment, indoor, outdoor }) {
+  const cooling = judgment === "エアコン（除湿）" ? "除湿" : "冷房";
+  const rain = isRaining ? "雨や雪が降っています。" : "";
+  const temperature = `部屋は${indoor.temperature.toFixed(1)}℃で、`;
+  const say = (judgmentLabel, reason) => ({ judgmentLabel, reason });
+
+  // CO2が多いときは、部屋の温度に関係なく換気を優先する
+  if (needsVentilation) {
+    const co2 = "部屋のCO2（二酸化炭素）が増えています。";
+    if (!isRaining && outside === "ちょうどいい" && !(room === "蒸し暑い" && isOutsideDamp)) {
+      return say("窓を開けて換気する", `${co2}窓を開けて、空気を入れかえてください。`);
+    }
+    const close = isRaining
+      ? "雨や雪がふきこまない窓を開けて、数分たったら閉めてください。"
+      : "数分たったら、窓を閉めてください。";
+    return say("数分だけ窓を開けて換気", `${co2}${close}${afterVentilation()}`);
+  }
+
+  if (room === "蒸し暑い") {
+    if (outside === "寒い" && isRaining) {
+      return say("窓は閉めておく", `${rain}${temperature}暑いです。暖房がついていたら弱め、ついていなければ${cooling}を使ってください。`);
+    }
+    if (judgment === "窓を開ける") {
+      if (outside === "寒い") {
+        return say("数分だけ窓を開ける", `${temperature}暑いです。外は寒いので、数分たったら窓を閉めてください。暖房がついていたら、弱めてください。`);
+      }
+      const gap = round1(indoor.temperature - outdoor.temperature);
+      return say(
+        "窓を開ける",
+        gap > 0
+          ? `外のほうが${gap}℃涼しいです。窓を開けると、部屋が涼しくなります。`
+          : "部屋は湿気が多く、蒸し暑いです。外の空気のほうが、さらっとしています。"
+      );
+    }
+    const why = isRaining ? "" : outside === "蒸し暑い" ? "外も蒸し暑いので、" : "外は湿気が多いので、";
+    return say(`窓を閉めて${cooling}`, `${rain}部屋は蒸し暑いです。${why}窓を閉めて、${cooling}をつけてください。`);
+  }
+
+  if (room === "寒い") {
+    if (judgment === "窓を開ける") {
+      const gap = round1(outdoor.temperature - indoor.temperature);
+      return say("窓を開ける", `${temperature}寒いです。外のほうが${gap}℃暖かいので、窓を開けてください。`);
+    }
+    return say("窓を閉めて暖房", `${rain}${temperature}寒いです。暖房をつけてください。もうついていたら、少し強めてください。`);
+  }
+
+  if (outside === "寒い") {
+    return say("窓は閉めておく", `${rain}${temperature}ちょうどいい温度です。外は寒いです。暖房は今のままで大丈夫です。`);
+  }
+  if (outside === "蒸し暑い") {
+    return say("窓は閉めておく", `${rain}${temperature}ちょうどいい温度です。外は蒸し暑いです。エアコンは今のままで大丈夫です。`);
+  }
+  return isRaining
+    ? say("窓は閉めておく", `${rain}${temperature}ちょうどいい温度です。暖房も冷房も、つけなくて大丈夫です。`)
+    : say("窓は開けても閉めてもいい", "部屋も外も、ちょうどいい温度です。暖房も冷房も、つけなくて大丈夫です。");
+
+  // 換気したあとの冷暖房の案内（換気を優先しても、暑い・寒いの案内を消さないため）
+  function afterVentilation() {
+    if (room === "寒い") return "閉めたら、暖房をつけてください。";
+    if (room !== "蒸し暑い") return "";
+    if (outside !== "寒い") return `閉めたら、${cooling}をつけてください。`;
+    return isRaining || isOutsideDamp
+      ? `暖房がついていたら弱め、ついていなければ${cooling}を使ってください。`
+      : "暖房がついていたら、弱めてください。";
+  }
 }
 
 function round1(n) {

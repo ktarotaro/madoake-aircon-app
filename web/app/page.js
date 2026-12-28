@@ -57,7 +57,6 @@ export default async function Home() {
     recommendedTemperature,
     recommendedFanSpeed,
     humidityNote,
-    co2Note,
     indoor,
     outdoor,
     indoorDI,
@@ -96,7 +95,6 @@ export default async function Home() {
             </dl>
           )}
           {humidityNote && <p className="text-warning mt-2 mb-0">⚠ {humidityNote}</p>}
-          {co2Note && <p className="text-warning mt-2 mb-0">💨 {co2Note}</p>}
 
           <AcControls
             judgment={judgment}

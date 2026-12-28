@@ -20,8 +20,14 @@ enum NotificationService {
         }
     }
 
-    static func notifyJudgmentChanged(from previous: String?, to current: LatestData) {
-        guard let previous, previous != current.judgment else { return }
+    // 見出し（judgmentLabel）が変わったか。見出しが無い古いデータと比べるときは false（Web版と同じ）
+    private static func headlineChanged(from previous: LatestData?, to current: LatestData) -> Bool {
+        guard let old = previous?.judgmentLabel, let new = current.judgmentLabel else { return false }
+        return old != new
+    }
+
+    static func notifyJudgmentChanged(from previous: LatestData?, to current: LatestData) {
+        guard let previous, previous.judgment != current.judgment || headlineChanged(from: previous, to: current) else { return }
         send(title: "判定が変わりました: \(current.displayJudgment)", body: current.reason)
     }
 
@@ -37,12 +43,13 @@ enum NotificationService {
     }
 
     // CO2通知（co2Note）の有無が変わったときに通知する（2026-08-19、CO2センサー導入）
-    static func notifyCo2NoteChanged(from previous: String?, to current: LatestData) {
-        guard previous != current.co2Note else { return }
+    // 見出しが変わった通知で換気のことも伝わるので、そのときは同じ内容を2回送らない
+    static func notifyCo2NoteChanged(from previous: LatestData?, to current: LatestData) {
+        guard previous?.co2Note != current.co2Note, !headlineChanged(from: previous, to: current) else { return }
 
         if let note = current.co2Note {
             send(title: "換気してください", body: note)
-        } else if previous != nil {
+        } else if previous?.co2Note != nil {
             send(title: "換気はもう十分です", body: "部屋のCO2が1000ppm以下に戻りました。")
         }
     }

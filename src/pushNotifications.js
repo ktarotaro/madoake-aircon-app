@@ -1,6 +1,5 @@
 import webpush from "web-push";
 import { config } from "./config.js";
-import { judgmentLabel } from "./logic.js";
 
 // data/latest.json の judgment / humidityNote / co2Note が変化した場合に、登録済みの
 // ブラウザ購読先（data/push-subscriptions.json）へWeb Pushを送る。
@@ -32,8 +31,12 @@ export async function sendPushToAll({ subscriptions, vapidPrivateKey, title, bod
 export function buildNotificationMessages(previous, current) {
   const messages = [];
 
-  if (previous && previous.judgment !== current.judgment) {
-    messages.push({ title: `判定が変わりました: ${judgmentLabel(current.judgment)}`, body: current.reason });
+  // 見出しが無い古いデータと比べるときは、判定の値だけで比べる
+  const headlineChanged =
+    Boolean(previous?.judgmentLabel && current.judgmentLabel) && previous.judgmentLabel !== current.judgmentLabel;
+
+  if (previous && (previous.judgment !== current.judgment || headlineChanged)) {
+    messages.push({ title: `判定が変わりました: ${current.judgmentLabel ?? current.judgment}`, body: current.reason });
   }
 
   const previousNote = previous?.humidityNote ?? null;
@@ -48,7 +51,8 @@ export function buildNotificationMessages(previous, current) {
 
   const previousCo2Note = previous?.co2Note ?? null;
   const currentCo2Note = current.co2Note ?? null;
-  if (previousCo2Note !== currentCo2Note) {
+  // 見出しが変わった通知で換気のことも伝わるので、同じ内容を2回送らない
+  if (previousCo2Note !== currentCo2Note && !headlineChanged) {
     if (currentCo2Note) {
       messages.push({ title: "換気してください", body: currentCo2Note });
     } else if (previousCo2Note) {
