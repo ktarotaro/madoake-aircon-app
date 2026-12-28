@@ -1,14 +1,14 @@
 {
-  "updatedAt": "2026-12-28T17:18:15.796Z",
+  "updatedAt": "2026-12-28T17:33:15.853Z",
   "indoor": {
     "temperature": 20.6,
     "humidity": 35,
-    "co2": 1035
+    "co2": 1059
   },
   "outdoor": {
-    "temperature": -4.6,
-    "humidity": 76,
-    "observedAt": "2026-12-29T02:10:00+09:00"
+    "temperature": -4.5,
+    "humidity": 77,
+    "observedAt": "2026-12-29T02:20:00+09:00"
   },
   "judgment": "どちらでもいい",
   "judgmentLabel": "数分だけ窓を開けて換気",
