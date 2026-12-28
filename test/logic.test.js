@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { decide } from "../src/logic.js";
+import { decide, judgmentLabel } from "../src/logic.js";
 
 test("暑い・屋外の方が涼しく乾いている・屋外も十分快適 → 窓を開ける", () => {
   const result = decide({
@@ -149,4 +149,22 @@ test("快適・湿度も十分 → どちらでもいい、注意書きなし", 
   });
   assert.equal(result.judgment, "どちらでもいい");
   assert.equal(result.humidityNote, null);
+});
+
+test("室温はちょうどいい → 外の寒さとCO2に合わせて説明を変える", () => {
+  const reasonFor = (indoorTemp, outdoorTemp, co2) => {
+    const result = decide({
+      indoor: { temperature: indoorTemp, humidity: 45, co2 },
+      outdoor: { temperature: outdoorTemp, humidity: 60 },
+      precipitation10m: 0,
+    });
+    assert.equal(judgmentLabel(result.judgment), "室温はちょうどいい");
+    return result.reason;
+  };
+  const winter = "部屋は20.6℃です。外は寒いので、窓は閉めておきましょう。暖房は今のままで大丈夫です。";
+  assert.equal(reasonFor(20.6, -5.4, 919), winter);
+  assert.equal(reasonFor(20.6, 17.9, undefined), winter);
+  assert.equal(reasonFor(23, 18, 919), "部屋は23.0℃です。エアコンはつけなくて大丈夫です。");
+  // CO2が多い日は「窓は閉めて」と「換気して」を同時に出さない
+  assert.equal(reasonFor(20.6, -5.4, 1180), "部屋は20.6℃です。暖房は今のままで大丈夫です。");
 });

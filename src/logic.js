@@ -63,7 +63,7 @@ export function evaluateComfortLevel(temperature, humidity) {
 
 // 判定の値（judgment）はプログラムの比較に使うので変えず、画面と通知に出す言葉だけを分かりやすくする（2026-12-28）
 const JUDGMENT_LABELS = {
-  どちらでもいい: "暑くも寒くもない",
+  どちらでもいい: "室温はちょうどいい",
   "エアコン（暖房）またはストーブ": "部屋を暖める",
 };
 
@@ -220,11 +220,21 @@ export function decide({ indoor, outdoor, precipitation10m, alpha = DEFAULT_ALPH
   // 快適域（湿度だけ乾燥している可能性はhumidityNoteで補足）
   return {
     judgment: "どちらでもいい",
-    reason: "今は、冷やしたり暖めたりしなくて大丈夫です。",
+    reason: comfortableReason(indoor, outdoor, co2Note !== null),
     humidityNote,
     co2Note,
     ...metrics,
   };
+}
+
+// 室温がちょうどいいときの説明。外が寒い日は暖房で保てている温度なので、「暖めなくてよい」
+// 「窓を開けてよい」と読める文にしない（2026-12-28、本人の指摘）。
+// CO2が多いときは換気の案内（co2Note）と食い違うため、窓を閉める案内は出さない。
+function comfortableReason(indoor, outdoor, needsVentilation) {
+  const room = `部屋は${indoor.temperature.toFixed(1)}℃です。`;
+  if (outdoor.temperature >= COLD_TEMP_THRESHOLD) return `${room}エアコンはつけなくて大丈夫です。`;
+  const heating = "暖房は今のままで大丈夫です。";
+  return needsVentilation ? `${room}${heating}` : `${room}外は寒いので、窓は閉めておきましょう。${heating}`;
 }
 
 function round1(n) {
