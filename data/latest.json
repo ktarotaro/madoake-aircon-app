@@ -1,28 +1,28 @@
 {
-  "updatedAt": "2026-12-30T05:48:15.748Z",
+  "updatedAt": "2026-12-30T06:03:15.893Z",
   "indoor": {
-    "temperature": 23,
-    "humidity": 28,
-    "co2": 908
+    "temperature": 23.1,
+    "humidity": 29,
+    "co2": 1016
   },
   "outdoor": {
-    "temperature": -4.5,
-    "humidity": 43,
-    "observedAt": "2026-12-30T14:40:00+09:00"
+    "temperature": -4.8,
+    "humidity": 45,
+    "observedAt": "2026-12-30T14:50:00+09:00"
   },
   "judgment": "どちらでもいい",
-  "judgmentLabel": "窓は閉めておく",
-  "reason": "部屋は23.0℃で、ちょうどいい温度です。外は寒いです。暖房は今のままで大丈夫です。",
+  "judgmentLabel": "数分だけ窓を開けて換気",
+  "reason": "部屋のCO2（二酸化炭素）が増えています。数分たったら、窓を閉めてください。",
   "humidityNote": "部屋が乾燥しています。加湿器を使うのがおすすめです。",
-  "co2Note": null,
-  "indoorDI": 67.3,
-  "outdoorDI": 34.6,
-  "indoorAH": 5.7,
-  "outdoorAH": 1.5,
+  "co2Note": "部屋のCO2（二酸化炭素）が増えています。換気してください。",
+  "indoorDI": 67.5,
+  "outdoorDI": 33.8,
+  "indoorAH": 6,
+  "outdoorAH": 1.6,
   "co2Level": {
-    "level": "良好",
-    "color": "green",
-    "description": "換気がよくできている部屋のレベルです。"
+    "level": "注意",
+    "color": "yellow",
+    "description": "眠くなったり、不快に感じたりするレベルです。換気してください。"
   },
   "comfortLevel": {
     "level": "快適",
