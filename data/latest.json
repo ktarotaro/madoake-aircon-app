@@ -1,22 +1,22 @@
 {
-  "updatedAt": "2026-12-31T09:33:15.815Z",
+  "updatedAt": "2026-12-31T09:48:15.751Z",
   "indoor": {
     "temperature": 20.9,
     "humidity": 31,
-    "co2": 776
+    "co2": 732
   },
   "outdoor": {
     "temperature": -0.5,
-    "humidity": 91,
-    "observedAt": "2026-12-31T18:20:00+09:00"
+    "humidity": 92,
+    "observedAt": "2026-12-31T18:40:00+09:00"
   },
   "judgment": "どちらでもいい",
   "judgmentLabel": "窓は閉めておく",
-  "reason": "雨や雪が降っています。部屋は20.9℃で、ちょうどいい温度です。外は寒いです。暖房は今のままで大丈夫です。",
+  "reason": "部屋は20.9℃で、ちょうどいい温度です。外は寒いです。暖房は今のままで大丈夫です。",
   "humidityNote": "部屋が乾燥しています。加湿器を使うのがおすすめです。",
   "co2Note": null,
   "indoorDI": 65.2,
-  "outdoorDI": 32.4,
+  "outdoorDI": 32.3,
   "indoorAH": 5.6,
   "outdoorAH": 4.3,
   "co2Level": {
