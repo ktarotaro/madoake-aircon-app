@@ -1,14 +1,14 @@
 {
-  "updatedAt": "2026-12-31T14:48:15.841Z",
+  "updatedAt": "2026-12-31T15:03:15.946Z",
   "indoor": {
     "temperature": 20.9,
-    "humidity": 36,
-    "co2": 1106
+    "humidity": 35,
+    "co2": 1116
   },
   "outdoor": {
-    "temperature": 0.8,
-    "humidity": 93,
-    "observedAt": "2026-12-31T23:40:00+09:00"
+    "temperature": 0.5,
+    "humidity": 94,
+    "observedAt": "2026-12-31T23:50:00+09:00"
   },
   "judgment": "どちらでもいい",
   "judgmentLabel": "数分だけ窓を開けて換気",
@@ -16,9 +16,9 @@
   "humidityNote": "部屋が乾燥しています。加湿器を使うのがおすすめです。",
   "co2Note": "部屋のCO2（二酸化炭素）が増えています。換気してください。",
   "indoorDI": 65.5,
-  "outdoorDI": 34.4,
-  "indoorAH": 6.6,
-  "outdoorAH": 4.8,
+  "outdoorDI": 33.7,
+  "indoorAH": 6.4,
+  "outdoorAH": 4.7,
   "co2Level": {
     "level": "注意",
     "color": "yellow",
