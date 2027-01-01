@@ -1,24 +1,24 @@
 {
-  "updatedAt": "2027-01-01T19:03:15.841Z",
+  "updatedAt": "2027-01-01T19:18:15.876Z",
   "indoor": {
-    "temperature": 20.2,
-    "humidity": 30,
-    "co2": 819
+    "temperature": 20.3,
+    "humidity": 29,
+    "co2": 790
   },
   "outdoor": {
-    "temperature": -7.1,
-    "humidity": 57,
-    "observedAt": "2027-01-02T03:50:00+09:00"
+    "temperature": -7,
+    "humidity": 50,
+    "observedAt": "2027-01-02T04:10:00+09:00"
   },
   "judgment": "どちらでもいい",
   "judgmentLabel": "窓は閉めておく",
-  "reason": "部屋は20.2℃で、ちょうどいい温度です。外は寒いです。暖房は今のままで大丈夫です。",
+  "reason": "部屋は20.3℃で、ちょうどいい温度です。外は寒いです。暖房は今のままで大丈夫です。",
   "humidityNote": "部屋が乾燥しています。加湿器を使うのがおすすめです。",
   "co2Note": null,
   "indoorDI": 64.4,
-  "outdoorDI": 28.4,
-  "indoorAH": 5.2,
-  "outdoorAH": 1.7,
+  "outdoorDI": 30,
+  "indoorAH": 5.1,
+  "outdoorAH": 1.5,
   "co2Level": {
     "level": "良好",
     "color": "green",
