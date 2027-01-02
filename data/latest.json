@@ -1,14 +1,14 @@
 {
-  "updatedAt": "2027-01-01T23:48:15.804Z",
+  "updatedAt": "2027-01-02T00:03:15.831Z",
   "indoor": {
     "temperature": 20.9,
     "humidity": 29,
-    "co2": 819
+    "co2": 845
   },
   "outdoor": {
     "temperature": -6.6,
-    "humidity": 53,
-    "observedAt": "2027-01-02T08:40:00+09:00"
+    "humidity": 54,
+    "observedAt": "2027-01-02T08:50:00+09:00"
   },
   "judgment": "どちらでもいい",
   "judgmentLabel": "窓は閉めておく",
@@ -16,7 +16,7 @@
   "humidityNote": "部屋が乾燥しています。加湿器を使うのがおすすめです。",
   "co2Note": null,
   "indoorDI": 65.1,
-  "outdoorDI": 29.9,
+  "outdoorDI": 29.7,
   "indoorAH": 5.3,
   "outdoorAH": 1.6,
   "co2Level": {
