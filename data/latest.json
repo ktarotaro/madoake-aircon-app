@@ -1,14 +1,14 @@
 {
-  "updatedAt": "2027-01-02T13:18:16.057Z",
+  "updatedAt": "2027-01-02T13:33:15.842Z",
   "indoor": {
     "temperature": 22.4,
     "humidity": 27,
-    "co2": 893
+    "co2": 896
   },
   "outdoor": {
     "temperature": -3.4,
     "humidity": 52,
-    "observedAt": "2027-01-02T22:10:00+09:00"
+    "observedAt": "2027-01-02T22:20:00+09:00"
   },
   "judgment": "どちらでもいい",
   "judgmentLabel": "窓は閉めておく",
